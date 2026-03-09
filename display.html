@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Meeting Room Display</title>
+<style>
+body{margin:0; background:black; font-family:Arial; overflow:hidden;}
+video{position:fixed; top:0; left:0; width:100%; height:100%; object-fit:cover;}
+#sheetBox{
+  position:fixed; right:20px; bottom:20px; width:500px; height:300px;
+  background:white; border-radius:10px; overflow:hidden;
+  box-shadow:0 0 20px rgba(0,0,0,0.6);
+}
+#sheetBox iframe{
+  width:140%; height:140%; transform:scale(0.7); transform-origin:0 0;
+  border:0;
+}
+</style>
+</head>
+<body>
+
+<video id="player" autoplay muted playsinline></video>
+
+<div id="sheetBox">
+  <iframe id="sheet"
+    src="https://docs.google.com/spreadsheets/d/e/2PACX-1vSwfHMtfsDZPslgL7pqcSESP0qpI1vxSjZoSdt3CyjxnM2b8VJdOSzxkiw9FeItAuYH4yaLPPGuVW4b/pubhtml">
+  </iframe>
+</div>
+
+<script>
+const apiUrl = "https://script.google.com/macros/s/AKfycbyrYErqOmRFryWxkpqozDp9jY2qMtfWB8MhgBHjsmV0NN2JCIIB8LxwPIOYbUbz8XuG4g/exec";
+
+let videos = [];
+const player = document.getElementById("player");
+
+async function fetchVideos() {
+  try {
+    const res = await fetch(apiUrl);
+    videos = await res.json();
+    playRandom();
+  } catch(e) {
+    console.error("Error fetching videos", e);
+  }
+}
+
+function playRandom(){
+  if(videos.length === 0) return;
+
+  const r = Math.floor(Math.random()*videos.length);
+  const videoId = videos[r].id;
+  const videoUrl = `https://drive.google.com/uc?id=${videoId}`;
+
+  player.src = videoUrl;
+  player.play();
+}
+
+player.onended = playRandom;
+
+fetchVideos();
+
+/* refresh spreadsheet tiap 1 menit */
+setInterval(() => {
+  const sheet = document.getElementById("sheet");
+  sheet.src = sheet.src;
+}, 60000);
+
+</script>
+
+</body>
+</html>
